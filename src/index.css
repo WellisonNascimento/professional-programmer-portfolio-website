@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* =========================================================
+   PALETA — painel de instrumento em alumínio anodizado preto
+   com display retroiluminado em violeta.
+   ========================================================= */
+@theme {
+  --color-ink: #08090f;
+  --color-panel: #10121c;
+  --color-panelalt: #151827;
+  --color-line: #1e2130;
+  --color-violeta: #7c5cff;
+  --color-lilas: #a98cff;
+  --color-sinal: #46e0f0;
+  --color-nevoa: #a8acc6;
+  --color-papel: #eef0fa;
+
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-voz: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-papel);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-violeta);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sinal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Componentes locais ficam nesta camada para que as utilidades
+   do Tailwind (text-xs, tracking-*, etc.) continuem vencendo. */
+@layer components {
+  /* Rótulos de instrumento: mono, caixa alta, muito espaçados. */
+  .rotulo {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  /* Reveal on scroll — desliza 14px e assenta. */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--atraso, 0ms);
+  }
+
+  [data-reveal].visivel {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Placa 3D dos cards de projeto (CSS puro + variáveis do ponteiro). */
+  .placa {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.35s ease,
+      box-shadow 0.45s ease;
+    will-change: transform;
+  }
+
+  .placa:hover,
+  .placa:focus-within {
+    border-color: rgba(124, 92, 255, 0.55);
+    box-shadow:
+      0 30px 70px -30px rgba(124, 92, 255, 0.45),
+      0 2px 0 0 rgba(169, 140, 255, 0.12) inset;
+  }
+
+  .brilho {
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(124, 92, 255, 0.28),
+      rgba(70, 224, 240, 0.06) 42%,
+      transparent 68%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .placa:hover .brilho,
+  .placa:focus-within .brilho {
+    opacity: 1;
+  }
+
+  /* Barra de progresso de leitura. */
+  .barra-progresso {
+    background: linear-gradient(90deg, var(--color-violeta), var(--color-sinal));
+  }
+
+  /* Sublinhado animado dos links de texto. */
+  .link-sublinhado {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .link-sublinhado:hover,
+  .link-sublinhado:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Trilho vertical do painel (marcador de seção). */
+  .trilho-item {
+    transition:
+      width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.35s ease,
+      color 0.35s ease;
+  }
+
+  .animar {
+    animation: pulsar-linha 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  }
+}
+
+/* Grão fotográfico sutil sobre toda a página. */
+.grao::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes pulsar-linha {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .placa,
+  .brilho,
+  .trilho-item,
+  .link-sublinhado {
+    transition: none !important;
+  }
+
+  .placa {
+    transform: none !important;
+  }
+
+  .animar {
+    animation: none !important;
+  }
+}
