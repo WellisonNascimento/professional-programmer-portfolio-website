@@ -66,6 +66,8 @@ export function Nav({ secaoAtiva }: { secaoAtiva: string }) {
               src={perfil.foto.src}
               alt=""
               aria-hidden="true"
+              width={32}
+              height={32}
               className="h-8 w-8 rounded-full border border-violeta/70 object-cover object-[50%_30%]"
             />
             <span className="hidden sm:block">

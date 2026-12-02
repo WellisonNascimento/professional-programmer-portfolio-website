@@ -16,6 +16,9 @@ export function Hero() {
           src={perfil.fundoHero}
           alt=""
           aria-hidden="true"
+          width={1672}
+          height={940}
+          fetchPriority="high"
           className="h-full w-full object-cover object-right opacity-70"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/35" />

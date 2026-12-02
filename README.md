@@ -16,8 +16,9 @@ npm run dev     # abre o site em http://localhost:5173
 npm run build   # gera a versão final de publicação
 ```
 
-O `npm run build` cria a pasta `dist/` com um único arquivo `index.html`
-(JS, CSS e imagens já embutidos) — ideal para publicar no GitHub Pages.
+O `npm run build` verifica os tipos (TypeScript) e cria a pasta `dist/` com o
+`index.html` e a pasta `assets/` (JS, CSS e imagens em arquivos separados, que o
+navegador guarda em cache) — pronta para publicar no GitHub Pages.
 
 ---
 
@@ -68,25 +69,26 @@ tecnologia correspondente.
 
 ## 3. Como trocar as imagens
 
-As imagens ficam na pasta **`src/assets/`**. Basta substituir o arquivo
+As imagens ficam na pasta **`src/assets/`**. As imagens estão em **WebP** (bem mais leves que JPG).
+Basta substituir o arquivo
 mantendo o **mesmo nome** (ou apontar para um nome novo no `profile.ts`).
 
 | Arquivo | Uso | Tamanho sugerido |
 | --- | --- | --- |
-| `foto-perfil.jpg` | Foto da seção "Sobre mim" | Retrato, 1200 × 1600 px |
-| `painel-fundo.jpg` | Fundo da tela inicial | 1920 × 1080 px |
-| `projeto-brava-burger.jpg` | Prévia do projeto 1 | 1600 × 1000 px |
-| `projeto-clinica-sorriso.jpg` | Prévia do projeto 2 | 1600 × 1000 px |
-| `projeto-mendes-silva.jpg` | Prévia do projeto 3 | 1600 × 1000 px |
-| `projeto-ironfit.jpg` | Prévia do projeto 4 | 1600 × 1000 px |
-| `projeto-urbanwear.jpg` | Prévia do projeto 5 | 1600 × 1000 px |
+| `foto-perfil.webp` | Foto da seção "Sobre mim" | Retrato, 1200 × 1600 px |
+| `painel-fundo.webp` | Fundo da tela inicial | 1920 × 1080 px |
+| `projeto-brava-burger.webp` | Prévia do projeto 1 | 1600 × 1000 px |
+| `projeto-clinica-sorriso.webp` | Prévia do projeto 2 | 1600 × 1000 px |
+| `projeto-mendes-silva.webp` | Prévia do projeto 3 | 1600 × 1000 px |
+| `projeto-ironfit.webp` | Prévia do projeto 4 | 1600 × 1000 px |
+| `projeto-urbanwear.webp` | Prévia do projeto 5 | 1600 × 1000 px |
 
 ### Substituindo as prévias por capturas reais dos projetos
 
 1. Abra o projeto publicado no navegador.
 2. Tire uma captura da parte principal da página (a chamada do topo fica ótima).
 3. Salve com o nome correspondente em `src/assets/` (por exemplo
-   `projeto-brava-burger.jpg`).
+   `projeto-brava-burger.webp`).
 4. Rode `npm run build` de novo.
 
 Prefere outro nome de arquivo? Altere o `import` no topo de
@@ -170,8 +172,12 @@ O endereço fica no formato:
 
 `https://wellisonnascimento.github.io/nome-do-repositorio/`
 
-Todos os caminhos do projeto são relativos, então o site funciona nesse
-endereço sem alteração extra.
+Todos os caminhos do projeto são relativos (`base: "./"` no `vite.config.ts`),
+então o site funciona nesse endereço sem alteração extra.
+
+Se publicar em outro endereço, atualize as URLs de `canonical`, `og:url` e
+`og:image` no `index.html` — elas definem a prévia do link no WhatsApp e no
+LinkedIn (imagem em `public/og-image.jpg`).
 
 ---
 
@@ -218,6 +224,6 @@ src/assets/                 Imagens do site
 - HTML semântico + CSS moderno (variáveis, grid, animações leves)
 - JavaScript/TypeScript com React, sem bibliotecas de animação ou efeitos 3D
 - Tailwind CSS para os estilos utilitários
-- Imagens e estilos embutidos no `index.html` final (carregamento único)
+- Imagens em WebP, carregadas sob demanda (`loading="lazy"`)
 
 Feito por **Wellison Nascimento — Programador**.

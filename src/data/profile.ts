@@ -6,13 +6,13 @@
    Nada de senha, token ou chave de API fica neste arquivo.
    ========================================================= */
 
-import fotoPerfil from "@/assets/foto-perfil.jpg";
-import painelFundo from "@/assets/painel-fundo.jpg";
-import projetoBravaBurger from "@/assets/projeto-brava-burger.jpg";
-import projetoClinicaSorriso from "@/assets/projeto-clinica-sorriso.jpg";
-import projetoMendesSilva from "@/assets/projeto-mendes-silva.jpg";
-import projetoIronFit from "@/assets/projeto-ironfit.jpg";
-import projetoUrbanWear from "@/assets/projeto-urbanwear.jpg";
+import fotoPerfil from "@/assets/foto-perfil.webp";
+import painelFundo from "@/assets/painel-fundo.webp";
+import projetoBravaBurger from "@/assets/projeto-brava-burger.webp";
+import projetoClinicaSorriso from "@/assets/projeto-clinica-sorriso.webp";
+import projetoMendesSilva from "@/assets/projeto-mendes-silva.webp";
+import projetoIronFit from "@/assets/projeto-ironfit.webp";
+import projetoUrbanWear from "@/assets/projeto-urbanwear.webp";
 
 export type Secao = {
   id: string;

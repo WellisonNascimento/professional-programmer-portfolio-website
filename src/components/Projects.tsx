@@ -98,6 +98,9 @@ function Card({
             src={projeto.imagem}
             alt={projeto.imagemAlt}
             loading="lazy"
+            decoding="async"
+            width={1366}
+            height={768}
             className={clsx(
               "w-full object-cover transition-transform duration-700 ease-out",
               destaque ? "h-64 lg:h-full lg:min-h-[26rem]" : "h-56 sm:h-64",

@@ -20,6 +20,9 @@ export function About() {
               src={perfil.foto.src}
               alt={perfil.foto.alt}
               loading="lazy"
+              decoding="async"
+              width={768}
+              height={1196}
               className="h-full w-full object-cover saturate-[0.9] contrast-[1.05]"
               onError={(evento) => {
                 // Se a imagem faltar, o degradê do contêiner continua visível.
