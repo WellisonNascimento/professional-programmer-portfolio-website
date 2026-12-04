@@ -1,45 +1,22 @@
 import { habilidades } from "@/data/profile";
-import { CabecalhoSecao } from "@/components/ui";
+import { TituloSecao } from "@/components/ui";
 
 export function Skills() {
   return (
-    <section
-      id="habilidades"
-      aria-labelledby="titulo-habilidades"
-      className="relative border-y border-line bg-panel/40"
-    >
-      <div className="mx-auto w-full max-w-[1400px] px-6 py-24 lg:px-10 lg:py-32 xl:pl-28">
-        <CabecalhoSecao
+    <section id="habilidades" aria-labelledby="titulo-habilidades" className="py-20 lg:py-28">
+      <div className="conteiner">
+        <TituloSecao
           id="titulo-habilidades"
-          numero="03"
           titulo="Habilidades"
-          chamada="As tecnologias e ferramentas que uso para criar e apresentar projetos digitais."
+          descricao="As tecnologias e ferramentas que uso para criar e publicar sites."
         />
 
-        <ul className="border-t border-line">
-          {habilidades.map((habilidade, indice) => (
-            <li
-              key={habilidade.nome}
-              data-reveal
-              style={{ "--atraso": `${indice * 90}ms` } as React.CSSProperties}
-              className="group grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-4 border-b border-line py-8 transition-colors duration-300 hover:bg-violeta/5 motion-reduce:transition-none sm:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[4.5rem_minmax(0,18rem)_minmax(0,1fr)] lg:gap-10"
-            >
-              <span className="num text-sm text-lilas transition-colors duration-300 group-hover:text-sinal motion-reduce:transition-none">
-                {String(indice + 1).padStart(2, "0")}
-              </span>
-
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                <h3 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
-                  {habilidade.nome}
-                </h3>
-                <span className="rotulo text-[10px] text-nevoa">
-                  {habilidade.etiqueta}
-                </span>
-              </div>
-
-              <p className="col-start-2 max-w-2xl text-base leading-relaxed text-nevoa sm:text-lg lg:col-start-auto">
-                {habilidade.descricao}
-              </p>
+        <ul className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+          {habilidades.map((habilidade) => (
+            <li key={habilidade.nome} className="border-t-2 border-linha pt-6">
+              <p className="text-sm font-semibold text-violeta">{habilidade.etiqueta}</p>
+              <h3 className="mt-1.5 text-2xl font-bold tracking-[-0.02em]">{habilidade.nome}</h3>
+              <p className="mt-3 text-suave">{habilidade.descricao}</p>
             </li>
           ))}
         </ul>

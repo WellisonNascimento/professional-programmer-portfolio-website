@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wellisonnascimento.github.io/professional-programmer-portfolio-website/sitemap.xml

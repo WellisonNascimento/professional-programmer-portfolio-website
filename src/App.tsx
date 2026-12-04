@@ -1,40 +1,37 @@
 import { secoes } from "@/data/profile";
-import { useReveal, useSecaoAtiva } from "@/lib/motion";
-import { Nav } from "@/components/Nav";
-import { Rail } from "@/components/Rail";
+import { useSecaoAtiva } from "@/lib/motion";
+import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
+import { Projects } from "@/components/Projects";
 import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
-import { Projects } from "@/components/Projects";
 import { Contact, Footer } from "@/components/Contact";
 
 const ids = secoes.map((secao) => secao.id);
 
 export default function App() {
-  useReveal();
   const secaoAtiva = useSecaoAtiva(ids);
 
   return (
-    <div className="grao relative min-h-screen bg-ink">
+    <>
       <a
         href="#conteudo"
-        className="rotulo sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-[3px] focus:bg-violeta focus:px-5 focus:py-3 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-lg focus:bg-tinta focus:px-4 focus:py-3 focus:text-white"
       >
         Pular para o conteúdo
       </a>
 
-      <Nav secaoAtiva={secaoAtiva} />
-      <Rail secaoAtiva={secaoAtiva} />
+      <Header secaoAtiva={secaoAtiva} />
 
       <main id="conteudo">
         <Hero />
+        <Projects />
         <About />
         <Skills />
-        <Projects />
         <Contact />
       </main>
 
       <Footer />
-    </div>
+    </>
   );
 }

@@ -28,18 +28,18 @@ Abra **`src/data/profile.ts`**. Lá estão:
 
 | O quê | Onde |
 | --- | --- |
-| Nome, título e frase de apresentação | `perfil.nome`, `perfil.titulo`, `perfil.chamada`, `perfil.resumoHero` |
+| Nome, título, selo de disponibilidade e frase de apresentação | `perfil.nome`, `perfil.titulo`, `perfil.disponibilidade`, `perfil.chamada`, `perfil.resumoHero` |
 | Texto da seção "Sobre mim" | `perfil.sobre` — cada item da lista é um parágrafo. É só escrever por cima. |
 | Habilidades | lista `habilidades` — adicione ou remova objetos `{ nome, etiqueta, descricao }` |
-| Projetos | lista `projetos` — nome, descrição, imagem, etiquetas, links |
+| Projetos | lista `projetos` — nome, tipo, descrição, imagem, tecnologias, links. O primeiro aparece em destaque e os três primeiros formam a pilha de janelas da tela inicial. |
 | Textos de contato, GitHub, LinkedIn, e-mail e WhatsApp | objeto `contato` |
-| Itens do menu | lista `secoes` (o menu e o trilho lateral são gerados a partir dela) |
+| Itens do menu | lista `secoes` (o menu é gerado a partir dela) |
 
 ### Dicas importantes
 
 - **Link de projeto ainda não existe?** Use `null` no lugar:
   `site: null` ou `codigo: null`.
-  O botão vira **"Em breve"** automaticamente — nenhum link falso é criado.
+  No lugar do link aparece **"Site em breve"** — nenhum link falso é criado.
 - **Link do WhatsApp:** altere `contato.whatsapp.link` para o endereço direto
   no formato `https://wa.me/55DDDNÚMERO`, com código do país, DDD e número,
   sem espaços ou símbolos. O número não aparece no texto da seção de contato.
@@ -61,9 +61,8 @@ conhece. Substitua os textos de exemplo pelos seus dados reais:
 },
 ```
 
-A lista aparece na seção de habilidades e também é atualizada no início, na
-seção "Sobre mim" e no rodapé. Remova um objeto para deixar de mostrar a
-tecnologia correspondente.
+A lista aparece na seção de habilidades. Remova um objeto para deixar de
+mostrar a tecnologia correspondente.
 
 ---
 
@@ -76,12 +75,14 @@ mantendo o **mesmo nome** (ou apontar para um nome novo no `profile.ts`).
 | Arquivo | Uso | Tamanho sugerido |
 | --- | --- | --- |
 | `foto-perfil.webp` | Foto da seção "Sobre mim" | Retrato, 1200 × 1600 px |
-| `painel-fundo.webp` | Fundo da tela inicial | 1920 × 1080 px |
-| `projeto-brava-burger.webp` | Prévia do projeto 1 | 1600 × 1000 px |
-| `projeto-clinica-sorriso.webp` | Prévia do projeto 2 | 1600 × 1000 px |
-| `projeto-mendes-silva.webp` | Prévia do projeto 3 | 1600 × 1000 px |
-| `projeto-ironfit.webp` | Prévia do projeto 4 | 1600 × 1000 px |
-| `projeto-urbanwear.webp` | Prévia do projeto 5 | 1600 × 1000 px |
+| `projeto-brava-burger.webp` | Captura do projeto 1 | 1366 × 768 px (16:9) |
+| `projeto-clinica-sorriso.webp` | Captura do projeto 2 | 1366 × 768 px (16:9) |
+| `projeto-mendes-silva.webp` | Captura do projeto 3 | 1366 × 768 px (16:9) |
+| `projeto-ironfit.webp` | Captura do projeto 4 | 1366 × 768 px (16:9) |
+| `projeto-urbanwear.webp` | Captura do projeto 5 | 1366 × 768 px (16:9) |
+
+As capturas aparecem dentro de uma moldura de navegador que mostra o endereço
+do site (tirado do campo `site` do projeto).
 
 ### Substituindo as prévias por capturas reais dos projetos
 
@@ -96,8 +97,6 @@ Prefere outro nome de arquivo? Altere o `import` no topo de
 Lembre-se também de ajustar o texto alternativo (`imagemAlt`) para descrever a
 nova imagem — isso é importante para acessibilidade.
 
-As imagens atuais são **ilustrativas**, criadas para este portfólio enquanto as
-capturas reais não são adicionadas. A seção de projetos avisa isso na página.
 
 ---
 
@@ -145,8 +144,9 @@ O endereço fica no formato:
 Todos os caminhos do projeto são relativos (`base: "./"` no `vite.config.ts`),
 então o site funciona nesse endereço sem alteração extra.
 
-Se publicar em outro endereço, atualize as URLs de `canonical`, `og:url` e
-`og:image` no `index.html` — elas definem a prévia do link no WhatsApp e no
+Se publicar em outro endereço, atualize as URLs de `canonical`, `og:url`,
+`og:image`, `twitter:image` e do bloco JSON-LD no `index.html`, e também
+`public/robots.txt` e `public/sitemap.xml` — elas definem a prévia do link no WhatsApp e no
 LinkedIn (imagem em `public/og-image.jpg`).
 
 ---
@@ -154,18 +154,18 @@ LinkedIn (imagem em `public/og-image.jpg`).
 ## 5. Estrutura dos arquivos
 
 ```
-index.html                  Página base (título, idioma, fontes)
+index.html                  Página base (título, SEO, dados estruturados)
+public/                     Favicon, imagem de compartilhamento, robots.txt e sitemap.xml
 src/data/profile.ts         ★ TODOS os seus dados ficam aqui
-src/components/Nav.tsx      Menu superior + barra de progresso
-src/components/Rail.tsx     Índice lateral 01–05 (telas grandes)
-src/components/Hero.tsx     Seção "Início"
+src/components/Header.tsx   Cabeçalho fixo + menu do celular
+src/components/Hero.tsx     Seção "Início" (pilha de janelas com os projetos)
+src/components/Projects.tsx Seção "Projetos"
 src/components/About.tsx    Seção "Sobre mim"
 src/components/Skills.tsx   Seção "Habilidades"
-src/components/Projects.tsx Seção "Projetos" (cards com efeito 3D)
 src/components/Contact.tsx  Seção "Contato" + rodapé
-src/components/ui.tsx       Botões, ícones e títulos reutilizáveis
-src/lib/motion.ts           Animações e efeito 3D (sem bibliotecas)
-src/index.css               Cores, tipografia e animações
+src/components/ui.tsx       Botões, ícones, moldura de navegador e títulos reutilizáveis
+src/lib/motion.ts           Seção ativa do menu e estado de rolagem
+src/index.css               Cores, tipografia e animação de entrada
 src/assets/                 Imagens do site
 ```
 
@@ -175,11 +175,13 @@ src/assets/                 Imagens do site
 
 - **Movimento reduzido:** todo o site respeita a opção
   "reduzir movimento" do navegador — as animações são desligadas sozinhas.
+- **Menu do celular:** foca o primeiro link ao abrir, fecha com `Esc`
+  (devolvendo o foco ao botão) e trava a rolagem da página enquanto aberto.
 - **Teclado:** menu, botões e links funcionam com `Tab`; há um link
   "Pular para o conteúdo" no topo e contorno visível de foco.
 - **Imagens:** todas têm texto alternativo descritivo.
-- **Contraste:** texto claro sobre fundo escuro, com testes de leitura em
-  tamanhos pequenos.
+- **Contraste:** cores de texto e botões dentro do nível AA da WCAG; nenhum
+  texto abaixo de 12 px.
 - **Responsivo:** adaptado para celular, tablet e computador.
 - **Segurança:** sem senhas, tokens ou chaves de API no código; sem formulários,
   cookies ou banco de dados; nenhum dado do visitante é coletado. Os links
@@ -194,6 +196,8 @@ src/assets/                 Imagens do site
 - HTML semântico + CSS moderno (variáveis, grid, animações leves)
 - JavaScript/TypeScript com React, sem bibliotecas de animação ou efeitos 3D
 - Tailwind CSS para os estilos utilitários
+- Fontes Bricolage Grotesque e Figtree hospedadas junto com o site
+  (pacotes `@fontsource-variable`), sem depender do Google Fonts
 - Imagens em WebP, carregadas sob demanda (`loading="lazy"`)
 
 Feito por **Wellison Nascimento — Programador**.
