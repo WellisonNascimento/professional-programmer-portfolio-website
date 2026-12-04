@@ -109,7 +109,7 @@ git init
 git add .
 git commit -m "Portfólio"
 git branch -M main
-git remote add origin https://github.com/WellisonNascimento/portfolio.git
+git remote add origin https://github.com/WellisonNascimento/portifolio.git
 git push -u origin main
 ```
 

@@ -133,7 +133,7 @@ export const projetos: Projeto[] = [
       "Página inicial do Brava Burger, com o título \"Oito camadas. Nenhuma pressa.\" e um hambúrguer em destaque.",
     tecnologias: ["HTML", "CSS", "JavaScript"],
     site: "https://brava-burger-digital-menu.vercel.app/",
-    codigo: "https://github.com/WellisonNascimento/brava-burger-cardapio-digital",
+    codigo: "https://github.com/WellisonNascimento/Brava-Burger-Digital-Menu",
   },
   {
     nome: "Clínica Sorriso Premium",
@@ -143,8 +143,8 @@ export const projetos: Projeto[] = [
     imagemAlt:
       "Página inicial da Clínica Sorriso Premium, com apresentação de serviços odontológicos.",
     tecnologias: ["HTML", "CSS", "JavaScript"],
-    site: "https://wellisonnascimento.github.io/clinica-sorriso-premium-landing-page/",
-    codigo: "https://github.com/WellisonNascimento/clinica-sorriso-premium-landing-page",
+    site: "https://wellisonnascimento.github.io/aurora-odontoprime-landing-page/",
+    codigo: "https://github.com/WellisonNascimento/aurora-odontoprime-landing-page",
   },
   {
     nome: "Mendes e Silva Advocacia",
@@ -153,8 +153,8 @@ export const projetos: Projeto[] = [
     imagem: projetoMendesSilva,
     imagemAlt: "Página inicial do site do escritório Mendes e Silva Advocacia.",
     tecnologias: ["HTML", "CSS", "JavaScript"],
-    site: "https://wellisonnascimento.github.io/mendes-silva-advocacia-site/",
-    codigo: "https://github.com/WellisonNascimento/mendes-silva-advocacia-site",
+    site: "https://wellisonnascimento.github.io/Mendes-Silva-website/",
+    codigo: "https://github.com/WellisonNascimento/Mendes-Silva-website",
   },
   {
     nome: "IronFit Academia",
@@ -164,8 +164,8 @@ export const projetos: Projeto[] = [
     imagemAlt:
       "Página inicial da IronFit Academia, com informações sobre treinos e planos.",
     tecnologias: ["HTML", "CSS", "JavaScript"],
-    site: "https://wellisonnascimento.github.io/ironfit-academia-landing-page/",
-    codigo: "https://github.com/WellisonNascimento/ironfit-academia-landing-page",
+    site: "https://wellisonnascimento.github.io/Premium-3d-gym-landing-page/",
+    codigo: "https://github.com/WellisonNascimento/Premium-3d-gym-landing-page",
   },
   {
     nome: "UrbanWear Store",
@@ -175,8 +175,8 @@ export const projetos: Projeto[] = [
     imagemAlt:
       "Página inicial da UrbanWear Store, uma loja virtual de roupas e tênis.",
     tecnologias: ["HTML", "CSS", "JavaScript"],
-    site: "https://wellisonnascimento.github.io/urbanwear-loja-virtual/",
-    codigo: "https://github.com/WellisonNascimento/urbanwear-loja-virtual",
+    site: "https://wellisonnascimento.github.io/Urbanwear-3d-sneaker-store/",
+    codigo: "https://github.com/WellisonNascimento/Urbanwear-3d-sneaker-store",
   },
 ];
 
