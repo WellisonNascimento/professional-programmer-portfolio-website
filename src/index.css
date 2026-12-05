@@ -1,55 +1,52 @@
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
 /* =========================================================
-   IDENTIDADE
-   Fundo cinza-azulado claro (como a área de trabalho de um
-   editor de sites), tinta azul-marinho e violeta da marca.
-   As capturas dos projetos são o elemento de destaque.
+   TEMA
+   Fundo quase preto, vidro escuro, texto creme e um azul
+   elétrico de destaque. A cor de destaque (--acento) pode
+   ser trocada pelo seletor de cores no canto da tela.
    ========================================================= */
+:root {
+  --acento: #0056ff;
+}
+
 @theme {
-  --color-fundo: #eef0f5;
-  --color-superficie: #ffffff;
-  --color-barra: #f5f6f9;
-  --color-linha: #dadde7;
-  --color-tinta: #14162e;
-  --color-suave: #545974;
-  --color-violeta: #5a3df0;
-  --color-violeta-escuro: #4528d6;
-  --color-violeta-claro: #c4b8ff;
-  --color-verde: #17915a;
+  --color-fundo: #030305;
+  --color-superficie: #0a0a0e;
+  --color-elevada: #12121a;
+  --color-linha: rgb(255 255 255 / 0.08);
+  --color-tinta: #f6f5f4;
+  --color-suave: rgb(246 245 244 / 0.7);
+  --color-apagado: rgb(246 245 244 / 0.5);
+  --color-azul: var(--acento);
+  --color-violeta: #4f3beb;
+  --color-verde: #22c55e;
 
-  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Courier New", ui-monospace, monospace;
 
-  --shadow-janela:
-    0 1px 2px rgb(20 22 46 / 0.06), 0 12px 32px -12px rgb(20 22 46 / 0.22);
-  --shadow-janela-alta:
-    0 2px 4px rgb(20 22 46 / 0.06), 0 28px 56px -20px rgb(20 22 46 / 0.32);
+  --ease-suave: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   html {
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+    background-color: var(--color-fundo);
   }
 
   body {
     background-color: var(--color-fundo);
     color: var(--color-tinta);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -58,7 +55,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     font-family: var(--font-display);
     text-wrap: balance;
   }
@@ -68,19 +66,18 @@
   }
 
   ::selection {
-    background: var(--color-violeta);
+    background: var(--color-azul);
     color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-violeta);
+    outline: 2px solid var(--color-azul);
     outline-offset: 3px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 }
 
 @layer components {
-  /* Contêiner padrão de todas as seções. */
   .conteiner {
     width: 100%;
     max-width: 76rem;
@@ -94,55 +91,440 @@
     }
   }
 
-  /* Malha de pontos, como a grade de um editor de layout. */
-  .malha {
-    background-image: radial-gradient(rgb(20 22 46 / 0.13) 1px, transparent 1px);
-    background-size: 22px 22px;
+  /* Cartão de vidro escuro. */
+  .vidro {
+    border: 1px solid var(--color-linha);
+    background: rgb(12 12 18 / 0.6);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 20px 40px -20px rgb(0 0 0 / 0.7),
+      inset 0 1px 1px rgb(255 255 255 / 0.06);
   }
 
-  .malha-clara {
-    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
-    background-size: 22px 22px;
+  /* Rótulo "// EXPERTISE" acima dos títulos. */
+  .rotulo {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-azul);
+  }
+
+  /* Texto gigante e translúcido atrás das seções ("PORTFÓLIO", "SOBRE"). */
+  .texto-fantasma {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.02));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+
+  /* Foto com bordas dissolvendo no fundo escuro. */
+  .foto-dissolvida {
+    mask-image: radial-gradient(ellipse 50% 58% at 50% 42%, #000 55%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 42%, #000 55%, transparent 100%);
+  }
+
+  .foto-recorte {
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 98%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 98%);
+  }
+
+  /* Tratamento da foto: um pouco mais de contraste e cor, contorno de luz
+     na cor de destaque (como luz de recorte de estúdio) e sombra embaixo. */
+  .foto-efeito {
+    filter: contrast(1.08) saturate(1.12) brightness(1.03)
+      drop-shadow(0 0 1px color-mix(in oklab, var(--color-azul) 85%, white))
+      drop-shadow(0 0 14px color-mix(in oklab, var(--color-azul) 55%, transparent))
+      drop-shadow(0 24px 40px rgb(0 0 0 / 0.65));
+  }
+
+  /* No celular: só o contraste e um contorno de luz, sem sombras pesadas. */
+  @media (hover: none), (pointer: coarse), (max-width: 767px) {
+    .foto-efeito {
+      filter: contrast(1.08) saturate(1.12) brightness(1.03)
+        drop-shadow(0 0 8px color-mix(in oklab, var(--color-azul) 55%, transparent));
+    }
+  }
+
+  /* Luz azul vinda de baixo e um reflexo que atravessa a foto.
+     A própria foto serve de máscara, então só a pessoa é iluminada. */
+  .foto-luz {
+    mask-size: 100% 100%;
+    -webkit-mask-size: 100% 100%;
+    background:
+      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%) no-repeat,
+      linear-gradient(to top, color-mix(in oklab, var(--color-azul) 45%, transparent), transparent 55%);
+    background-size: 300% 100%, 100% 100%;
+    background-position: 150% 0, 0 0;
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
+
+  /* Botões em pílula. */
+  .botao {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 999px;
+    padding: 0.875rem 2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      transform 0.4s var(--ease-suave),
+      background-color 0.4s var(--ease-suave),
+      border-color 0.4s var(--ease-suave),
+      box-shadow 0.4s var(--ease-suave);
+  }
+
+  .botao:hover {
+    transform: translateY(-3px);
+  }
+
+  .botao-vidro {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.03);
+    backdrop-filter: blur(16px);
+    box-shadow:
+      0 15px 35px rgb(0 0 0 / 0.35),
+      inset 0 1px 1px rgb(255 255 255 / 0.15);
+  }
+
+  .botao-vidro:hover {
+    background: color-mix(in oklab, var(--color-azul) 14%, transparent);
+    border-color: color-mix(in oklab, var(--color-azul) 45%, transparent);
+    box-shadow: 0 15px 40px color-mix(in oklab, var(--color-azul) 25%, transparent);
+  }
+
+  .botao-contorno {
+    border: 1px solid rgb(255 255 255 / 0.15);
+    box-shadow: 0 15px 35px rgb(0 0 0 / 0.35);
+  }
+
+  .botao-contorno:hover {
+    background: rgb(255 255 255 / 0.05);
+    border-color: rgb(255 255 255 / 0.45);
+  }
+
+  .botao-cheio {
+    background: var(--color-azul);
+    color: #fff;
+    box-shadow: 0 8px 25px color-mix(in oklab, var(--color-azul) 40%, transparent);
+  }
+
+  .botao-cheio:hover {
+    box-shadow: 0 12px 30px color-mix(in oklab, var(--color-azul) 60%, transparent);
+  }
+
+  /* Etiqueta de tecnologia (vira azul no hover). */
+  .etiqueta {
+    border-radius: 999px;
+    border: 1px solid var(--color-linha);
+    background: rgb(255 255 255 / 0.03);
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-suave);
+    transition: all 0.4s var(--ease-suave);
+  }
+
+  .etiqueta:hover {
+    color: #fff;
+    background: var(--color-azul);
+    border-color: var(--color-azul);
   }
 }
 
-/* ---------- Entrada da tela inicial (o único movimento automático) ---------- */
-@keyframes entrar {
-  from {
+/* =========================================================
+   ANIMAÇÕES
+   ========================================================= */
+
+/* Revelação ao rolar: os filhos marcados com [data-revelar]
+   sobem e aparecem em sequência quando a seção entra na tela. */
+@media (prefers-reduced-motion: no-preference) {
+  /* O reflexo animado fica só no computador (no celular pesa na rolagem). */
+  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+    .foto-luz {
+      animation: reflexo-foto 7s ease-in-out 1.5s infinite;
+    }
+  }
+  @keyframes reflexo-foto {
+    0%, 70% { background-position: 150% 0, 0 0; }
+    100% { background-position: -50% 0, 0 0; }
+  }
+
+  .js [data-revelar] {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(36px);
+    filter: blur(6px);
+    transition:
+      opacity 0.9s var(--ease-suave),
+      transform 0.9s var(--ease-suave),
+      filter 0.9s var(--ease-suave);
+    transition-delay: calc(var(--ordem, 0) * 90ms);
+  }
+
+  .js .revelada [data-revelar] {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 
-@keyframes entrar-janela {
-  from {
+/* Rodinha do mouse do "rolar para baixo". */
+@keyframes rodinha {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  70% {
     opacity: 0;
-    transform: translateY(40px) scale(0.97);
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
   }
 }
 
 @keyframes pulsar {
   0% {
-    box-shadow: 0 0 0 0 rgb(23 145 90 / 0.45);
+    box-shadow: 0 0 0 0 rgb(34 197 94 / 0.45);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 7px rgb(23 145 90 / 0);
+    box-shadow: 0 0 0 7px rgb(34 197 94 / 0);
+  }
+}
+
+@keyframes girar {
+  to {
+    rotate: 360deg;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .entrada {
-    animation: entrar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: var(--atraso, 0ms);
-  }
-
-  .entrada-janela {
-    animation: entrar-janela 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: var(--atraso, 0ms);
+  .rodinha {
+    animation: rodinha 1.8s ease-in-out infinite;
   }
 
   .pulso {
     animation: pulsar 2.4s ease-out infinite;
+  }
+
+  .girando {
+    animation: girar 18s linear infinite;
+  }
+}
+
+/* Palavra que troca no "SOBRE MIM." */
+.palavra-rotativa {
+  position: absolute;
+  inset: 0 auto auto 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(4px);
+  transition:
+    opacity 0.6s var(--ease-suave),
+    transform 0.6s var(--ease-suave),
+    filter 0.6s var(--ease-suave);
+}
+
+.palavra-rotativa[data-ativa="true"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Cards do "Sobre" que inclinam em 3D no hover. */
+.card-3d {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.35s var(--ease-suave),
+    border-color 0.35s var(--ease-suave),
+    box-shadow 0.35s var(--ease-suave);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-3d:hover {
+    transform: perspective(900px) translateY(-10px) rotateX(10deg) rotateY(-8deg);
+    border-color: color-mix(in oklab, var(--color-azul) 80%, transparent);
+    box-shadow:
+      0 15px 35px color-mix(in oklab, var(--color-azul) 30%, transparent),
+      0 0 40px color-mix(in oklab, var(--color-azul) 30%, transparent);
+  }
+}
+
+/* Grade que acende em volta do cursor. */
+.grade-magnetica {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(
+    320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    #000,
+    transparent 70%
+  );
+  -webkit-mask-image: radial-gradient(
+    320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    #000,
+    transparent 70%
+  );
+}
+
+/* Acordeão de projetos. */
+.acordeao-item {
+  transition:
+    flex-grow 0.7s var(--ease-suave),
+    border-color 0.5s var(--ease-suave),
+    box-shadow 0.5s var(--ease-suave),
+    background-color 0.5s var(--ease-suave);
+}
+
+/* No computador, o conteúdo dos cards fechados fica oculto. */
+@media (min-width: 768px) {
+  .acordeao-detalhes > * {
+    opacity: 0;
+    transform: translateX(-16px);
+    transition:
+      opacity 0.5s var(--ease-suave),
+      transform 0.5s var(--ease-suave);
+  }
+
+  [data-ativo="true"] .acordeao-detalhes > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-ativo="true"] .acordeao-detalhes > :nth-child(2) {
+    transition-delay: 60ms;
+  }
+  [data-ativo="true"] .acordeao-detalhes > :nth-child(3) {
+    transition-delay: 120ms;
+  }
+  [data-ativo="true"] .acordeao-detalhes > :nth-child(4) {
+    transition-delay: 180ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acordeao-item,
+  .acordeao-detalhes > *,
+  .palavra-rotativa {
+    transition: none;
+  }
+}
+
+/* Ajustes recomendados pelo Lenis (rolagem suave). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Cursor azul (computador) e onda de toque (todos). Ver CursorAzul. */
+.cursor-ponto,
+.cursor-aro,
+.cursor-halo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.cursor-visivel {
+  opacity: 1;
+}
+.cursor-ponto {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--color-azul);
+  box-shadow: 0 0 10px 2px color-mix(in oklab, var(--color-azul) 80%, transparent);
+}
+.cursor-aro {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1.5px solid color-mix(in oklab, var(--color-azul) 75%, white);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--color-azul) 55%, transparent),
+    inset 0 0 10px color-mix(in oklab, var(--color-azul) 30%, transparent);
+}
+.cursor-aro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--color-azul) 18%, transparent);
+  scale: 0;
+  transition: scale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cursor-aro.cursor-sobre::after {
+  scale: 1;
+}
+.cursor-aro.cursor-visivel {
+  transition: opacity 0.3s, width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cursor-aro.cursor-sobre {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+}
+.cursor-aro.cursor-apertado {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+.cursor-halo {
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-azul) 14%, transparent), transparent 65%);
+}
+.cursor-halo.cursor-visivel {
+  opacity: 1;
+}
+
+.onda-toque {
+  position: fixed;
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in oklab, var(--color-azul) 85%, white);
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-azul) 45%, transparent), transparent 70%);
+  box-shadow: 0 0 24px color-mix(in oklab, var(--color-azul) 60%, transparent);
+  animation: onda-toque 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes onda-toque {
+  from {
+    scale: 0.15;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
   }
 }

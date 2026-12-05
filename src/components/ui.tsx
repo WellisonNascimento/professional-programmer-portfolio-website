@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 
-/** Atraso de animação (usado pela classe .entrada). */
-export const atraso = (ms: number) => ({ "--atraso": `${ms}ms` }) as CSSProperties;
+/** Ordem na revelação em sequência ([data-revelar]). */
+export const ordem = (n: number) => ({ "--ordem": n }) as CSSProperties;
 
 /* ---------- Ícones (SVG embutido, sem bibliotecas) ---------- */
 type IconeProps = { className?: string };
@@ -83,110 +83,66 @@ export function Link({ href, children, className, externo, onClick }: LinkProps)
   );
 }
 
-/* ---------- Botões ---------- */
-type Variante = "primario" | "secundario" | "claro";
-
-const variantes: Record<Variante, string> = {
-  primario:
-    "bg-violeta text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_20px_-8px_rgb(90_61_240/0.7)] hover:bg-violeta-escuro",
-  secundario: "bg-superficie text-tinta ring-1 ring-linha hover:ring-tinta/35",
-  claro: "bg-white text-tinta hover:bg-violeta-claro",
-};
-
-type BotaoProps = LinkProps & { variante?: Variante; icone?: ReactNode };
-
-export function Botao({ variante = "primario", icone, className, children, ...link }: BotaoProps) {
-  return (
-    <Link
-      {...link}
-      className={clsx(
-        "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl px-5.5 text-[0.9375rem] font-semibold",
-        "transition-[background-color,box-shadow,translate] duration-200 ease-out hover:-translate-y-px active:translate-y-0",
-        "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        variantes[variante],
-        className,
-      )}
-    >
-      {icone}
-      {children}
-    </Link>
-  );
-}
-
-/* ---------- Janela de navegador (moldura das capturas) ---------- */
-function enderecoCurto(url: string | null) {
-  if (!url) return "";
-  const { host, pathname } = new URL(url);
-  return (host + pathname).replace(/\/$/, "");
-}
-
-type JanelaProps = {
-  url: string | null;
-  src: string;
-  alt: string;
-  className?: string;
-  imgClassName?: string;
-  prioridade?: boolean;
-};
-
-export function Janela({ url, src, alt, className, imgClassName, prioridade }: JanelaProps) {
-  return (
-    <div
-      className={clsx(
-        "overflow-hidden rounded-xl bg-superficie shadow-janela ring-1 ring-tinta/10",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-3 border-b border-linha bg-barra px-3 py-2" aria-hidden="true">
-        <span className="flex shrink-0 gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#ff6159]" />
-          <span className="size-2.5 rounded-full bg-[#ffbd2e]" />
-          <span className="size-2.5 rounded-full bg-[#28c941]" />
-        </span>
-        <span className="min-w-0 flex-1 truncate rounded-md bg-superficie px-2.5 py-0.5 text-center text-xs text-suave ring-1 ring-linha">
-          {enderecoCurto(url)}
-        </span>
-        <span className="w-[2.625rem] shrink-0" />
-      </div>
-      <div className="overflow-hidden bg-linha">
-        <img
-          src={src}
-          alt={alt}
-          width={1366}
-          height={768}
-          decoding="async"
-          loading={prioridade ? "eager" : "lazy"}
-          fetchPriority={prioridade ? "high" : undefined}
-          className={clsx("aspect-[16/9] w-full object-cover object-top", imgClassName)}
-        />
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Cabeçalho de seção ---------- */
+/* ---------- Cabeçalho de seção ("// EXPERTISE" + título) ---------- */
 export function TituloSecao({
   id,
+  rotulo,
   titulo,
   descricao,
-  claro = false,
+  className,
 }: {
   id: string;
-  titulo: string;
+  rotulo: string;
+  titulo: ReactNode;
   descricao?: ReactNode;
-  claro?: boolean;
+  className?: string;
 }) {
   return (
-    <header className="max-w-2xl">
+    <header className={clsx("max-w-2xl", className)}>
+      <p className="rotulo" data-revelar style={ordem(0)}>
+        // {rotulo}
+      </p>
       <h2
         id={id}
-        className="text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] font-bold tracking-[-0.03em]"
+        data-revelar
+        style={ordem(1)}
+        className="mt-3 text-[clamp(2rem,4vw,2.75rem)] leading-tight font-bold tracking-[-0.03em]"
       >
         {titulo}
       </h2>
       {descricao ? (
-        <p className={clsx("mt-4 text-lg", claro ? "text-white/75" : "text-suave")}>{descricao}</p>
+        <p data-revelar style={ordem(2)} className="mt-3 text-suave">
+          {descricao}
+        </p>
       ) : null}
     </header>
+  );
+}
+
+/** Ícones de traço simples, desenhados em 24×24. */
+const tracos = {
+  codigo: "m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14",
+  pasta: "M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z",
+  camadas: "m12 3 9 5-9 5-9-5zM3 13l9 5 9-5",
+  tela: "M3 5h18v11H3zM8 20h8M12 16v4",
+  foguete: "M5 15c-1.5 1.5-2 4-2 6 2 0 4.5-.5 6-2M9 15l-3-3c2-6 7-9 14-9 0 7-3 12-9 14zM14.5 9.5h.01",
+  ramo: "M6 3v12M18 9a3 3 0 1 0 0-.01M6 21a3 3 0 1 0 0-.01M18 12c0 4-6 3-12 6",
+  maleta: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+  documento: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  aspas: "M10 7H6a2 2 0 0 0-2 2v3h5v5H4M20 7h-4a2 2 0 0 0-2 2v3h5v5h-5",
+  enviar: "M21 3 10 14M21 3l-7 18-4-7-7-4z",
+  varinha: "m4 20 11-11M13 7l4 4M18 3v3M16.5 4.5h3M20 9v2M19 10h2M9 3v2M8 4h2",
+  banco: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  nuvem: "M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z",
+  paleta: "M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.9 1.5-1.6 0-1.4 1-2.4 2.4-2.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3ZM7.5 11h.01M10 7.5h.01M14 7.5h.01",
+} as const;
+
+export type NomeIcone = keyof typeof tracos;
+
+export function Icone({ nome, className = "h-5 w-5" }: { nome: NomeIcone; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path d={tracos[nome]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

@@ -1,42 +1,71 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { contato, perfil, secoes } from "@/data/profile";
 import { useRolou } from "@/lib/motion";
-import { Botao, IconeWhatsapp } from "@/components/ui";
+import { IconeWhatsapp, Link } from "@/components/ui";
 
-const linksMenu = secoes.filter((secao) => secao.id !== "inicio");
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 const cta = contato.whatsapp
-  ? { href: contato.whatsapp.link, rotulo: "Conversar no WhatsApp", externo: true }
-  : { href: "#contato", rotulo: "Fale comigo", externo: false };
+  ? { href: contato.whatsapp.link, rotulo: "WhatsApp", externo: true }
+  : { href: "#contato", rotulo: "Contato", externo: false };
 
-function Marca() {
+/** Menu em pílulas com um destaque que desliza até o item ativo (ou o item sob o mouse). */
+function MenuPilulas({ secaoAtiva }: { secaoAtiva: string }) {
+  const trilhoRef = useRef<HTMLUListElement>(null);
+  const [alvo, setAlvo] = useState<string | null>(null);
+  const [caixa, setCaixa] = useState<{ x: number; w: number } | null>(null);
+  const foco = alvo ?? secaoAtiva;
+
+  useIsoLayoutEffect(() => {
+    const medir = () => {
+      const trilho = trilhoRef.current;
+      const link = trilho?.querySelector<HTMLElement>(`a[href="#${foco}"]`);
+      if (!trilho || !link) return;
+      setCaixa({ x: link.offsetLeft, w: link.offsetWidth });
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [foco]);
+
   return (
-    <a href="#inicio" className="flex items-center gap-3 rounded-lg">
-      {/* A foto é de corpo inteiro: ampliamos e posicionamos para mostrar o rosto. */}
-      <span
-        aria-hidden="true"
-        className="relative size-10 shrink-0 overflow-hidden rounded-full bg-tinta ring-2 ring-superficie shadow-[0_0_0_1px_var(--color-linha)]"
+    <nav aria-label="Menu principal" className="hidden lg:block">
+      <ul
+        ref={trilhoRef}
+        onMouseLeave={() => setAlvo(null)}
+        className="vidro relative flex items-center gap-1 rounded-full p-1"
       >
-        <img
-          src={perfil.foto.src}
-          alt=""
-          width={768}
-          height={1196}
-          decoding="async"
-          className="absolute top-[-78%] left-[-80%] w-[320%] max-w-none"
+        <span
+          aria-hidden="true"
+          className="absolute top-1 bottom-1 rounded-full bg-azul/20 ring-1 ring-azul/50 shadow-[0_0_18px_color-mix(in_oklab,var(--color-azul)_35%,transparent)] transition-[left,width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+          style={caixa ? { left: caixa.x, width: caixa.w } : { opacity: 0 }}
         />
-      </span>
-      <span className="leading-tight">
-        <span className="block font-display text-[0.9375rem] font-semibold">{perfil.nome}</span>
-        <span className="block text-[0.8125rem] text-suave">{perfil.titulo}</span>
-      </span>
-    </a>
+        {secoes.map((secao) => (
+          <li key={secao.id} className="relative">
+            <a
+              href={`#${secao.id}`}
+              onMouseEnter={() => setAlvo(secao.id)}
+              onFocus={() => setAlvo(secao.id)}
+              onBlur={() => setAlvo(null)}
+              aria-current={secaoAtiva === secao.id ? "location" : undefined}
+              className={clsx(
+                "block rounded-full px-4 py-2 text-[0.6875rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300",
+                foco === secao.id ? "text-white" : "text-apagado hover:text-white",
+              )}
+            >
+              {secao.rotulo}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
 export function Header({ secaoAtiva }: { secaoAtiva: string }) {
   const [aberto, setAberto] = useState(false);
-  const rolou = useRolou();
+  const rolou = useRolou(40);
   const botaoRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -71,51 +100,28 @@ export function Header({ secaoAtiva }: { secaoAtiva: string }) {
   return (
     <header
       className={clsx(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300",
-        rolou || aberto
-          ? "border-linha bg-fundo/85 backdrop-blur-xl"
-          : "border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,height] duration-500",
+        aberto ? "bg-fundo" : rolou ? "bg-fundo/40 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none" : "bg-transparent",
       )}
     >
-      <div className="conteiner flex h-16 items-center justify-between gap-6 lg:h-[4.5rem]">
-        <Marca />
+      <div className="conteiner grid h-[4.5rem] grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
+        <a href="#inicio" className="font-display text-xl font-extrabold tracking-[0.04em] uppercase">
+          {perfil.primeiroNome}
+          <span className="text-azul">.</span>
+        </a>
 
-        <nav aria-label="Menu principal" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {linksMenu.map((secao) => {
-              const ativo = secaoAtiva === secao.id;
-              return (
-                <li key={secao.id}>
-                  <a
-                    href={`#${secao.id}`}
-                    aria-current={ativo ? "location" : undefined}
-                    className={clsx(
-                      "relative block rounded-lg px-3.5 py-2 text-[0.9375rem] font-medium transition-colors duration-200",
-                      "after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-violeta after:transition-transform after:duration-300",
-                      ativo
-                        ? "text-tinta after:scale-x-100"
-                        : "text-suave after:scale-x-0 hover:text-tinta",
-                    )}
-                  >
-                    {secao.rotulo}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <MenuPilulas secaoAtiva={secaoAtiva} />
 
-        <div className="flex items-center gap-2">
-          {/* Envolvido num div: "hidden" no próprio botão brigaria com o inline-flex dele. */}
+        <div className="flex items-center justify-end gap-2">
           <div className="hidden sm:block">
-            <Botao
+            <Link
               href={cta.href}
               externo={cta.externo}
-              className="min-h-10 rounded-[10px] px-4 text-sm"
-              icone={contato.whatsapp ? <IconeWhatsapp className="h-4 w-4" /> : null}
+              className="vidro inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[0.6875rem] font-semibold tracking-[0.16em] uppercase transition-colors hover:border-azul/60 hover:text-white"
             >
+              {contato.whatsapp ? <IconeWhatsapp className="h-4 w-4 text-azul" /> : null}
               {cta.rotulo}
-            </Botao>
+            </Link>
           </div>
 
           <button
@@ -124,12 +130,12 @@ export function Header({ secaoAtiva }: { secaoAtiva: string }) {
             onClick={() => setAberto((valor) => !valor)}
             aria-expanded={aberto}
             aria-controls="menu-movel"
-            className="grid size-11 place-items-center rounded-[10px] bg-superficie ring-1 ring-linha lg:hidden"
+            className="vidro grid size-11 place-items-center rounded-full lg:hidden"
           >
             <span className="sr-only">{aberto ? "Fechar menu" : "Abrir menu"}</span>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
               <path
-                d={aberto ? "M6 6 18 18M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"}
+                d={aberto ? "M6 6 18 18M18 6 6 18" : "M4 8h16M8 16h12"}
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
@@ -143,32 +149,34 @@ export function Header({ secaoAtiva }: { secaoAtiva: string }) {
         id="menu-movel"
         ref={menuRef}
         hidden={!aberto}
-        className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-linha bg-fundo lg:hidden"
+        data-lenis-prevent
+        className="h-[calc(100dvh-4.5rem)] overflow-y-auto bg-fundo lg:hidden"
       >
-        <nav aria-label="Menu principal" className="conteiner py-4">
+        <nav aria-label="Menu principal" className="conteiner py-6">
           <ul>
-            {linksMenu.map((secao) => (
+            {secoes.map((secao, indice) => (
               <li key={secao.id} className="border-b border-linha">
                 <a
                   href={`#${secao.id}`}
                   onClick={fechar}
                   aria-current={secaoAtiva === secao.id ? "location" : undefined}
-                  className="flex items-center justify-between py-4 font-display text-2xl font-semibold aria-[current]:text-violeta"
+                  className="flex items-baseline gap-4 py-4 font-display text-3xl font-bold aria-[current]:text-azul"
                 >
+                  <span className="text-xs font-semibold text-apagado">0{indice + 1}</span>
                   {secao.rotulo}
                 </a>
               </li>
             ))}
           </ul>
-          <Botao
+          <Link
             href={cta.href}
             externo={cta.externo}
             onClick={fechar}
-            className="mt-8 w-full"
-            icone={contato.whatsapp ? <IconeWhatsapp className="h-5 w-5" /> : null}
+            className="botao botao-cheio mt-8 w-full"
           >
-            {cta.rotulo}
-          </Botao>
+            {contato.whatsapp ? <IconeWhatsapp className="h-5 w-5" /> : null}
+            {contato.whatsapp ? "Conversar no WhatsApp" : "Fale comigo"}
+          </Link>
         </nav>
       </div>
     </header>

@@ -1,83 +1,141 @@
+import { useState, type FormEvent } from "react";
 import { contato, perfil } from "@/data/profile";
 import {
-  Botao,
+  Icone,
   IconeEmail,
-  IconeExterno,
   IconeGithub,
   IconeLinkedin,
   IconeWhatsapp,
   Link,
   TituloSecao,
+  ordem,
 } from "@/components/ui";
 
-const canais = [
-  { ...contato.email, Icone: IconeEmail },
-  { ...contato.linkedin, Icone: IconeLinkedin },
+const redes = [
   { ...contato.github, Icone: IconeGithub },
+  { ...contato.linkedin, Icone: IconeLinkedin },
+  ...(contato.whatsapp ? [{ rotulo: "WhatsApp", link: contato.whatsapp.link, Icone: IconeWhatsapp }] : []),
+  { ...contato.email, Icone: IconeEmail },
 ];
+
+const campo =
+  "w-full rounded-xl border border-linha bg-white/[0.03] px-4 py-3 text-sm text-tinta placeholder:text-apagado transition-colors focus:border-azul/70 focus:bg-white/[0.05] focus:outline-none";
+
+/** Formulário sem servidor: monta a mensagem e abre no WhatsApp (ou no e-mail). */
+function Formulario() {
+  const [erro, setErro] = useState("");
+
+  const enviar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const dados = new FormData(evento.currentTarget);
+    const nome = String(dados.get("nome") ?? "").trim();
+    const email = String(dados.get("email") ?? "").trim();
+    const mensagem = String(dados.get("mensagem") ?? "").trim();
+    if (!nome || !mensagem) {
+      setErro("Preencha seu nome e a mensagem.");
+      return;
+    }
+    setErro("");
+    const texto = `Olá, Wellison! Sou ${nome}${email ? ` (${email})` : ""}.\n\n${mensagem}`;
+    const destino = contato.whatsapp
+      ? `${contato.whatsapp.link}?text=${encodeURIComponent(texto)}`
+      : `${contato.email.link}?subject=${encodeURIComponent("Contato pelo portfólio")}&body=${encodeURIComponent(texto)}`;
+    window.open(destino, "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <form onSubmit={enviar} noValidate data-revelar style={ordem(3)} className="vidro rounded-3xl p-6 sm:p-8">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="sr-only">Seu nome</span>
+          <input name="nome" required autoComplete="name" placeholder="Seu nome" className={campo} />
+        </label>
+        <label className="block">
+          <span className="sr-only">Seu e-mail (opcional)</span>
+          <input name="email" type="email" autoComplete="email" placeholder="Seu e-mail (opcional)" className={campo} />
+        </label>
+      </div>
+      <label className="mt-4 block">
+        <span className="sr-only">Sua mensagem</span>
+        <textarea name="mensagem" required rows={5} placeholder="Conte sobre o seu projeto" className={`${campo} resize-y`} />
+      </label>
+      <p role="alert" className="mt-2 min-h-5 text-sm text-[#ff8a8a]">
+        {erro}
+      </p>
+      <button type="submit" className="botao botao-cheio mt-2 w-full rounded-xl">
+        {contato.whatsapp ? "Enviar pelo WhatsApp" : "Enviar por e-mail"}
+        <Icone nome="enviar" className="h-4 w-4" />
+      </button>
+      <p className="mt-3 text-center text-xs text-apagado">
+        {contato.whatsapp ? "A mensagem abre pronta no WhatsApp, é só enviar." : "A mensagem abre pronta no seu e-mail."}
+      </p>
+    </form>
+  );
+}
 
 export function Contact() {
   return (
-    <section id="contato" aria-labelledby="titulo-contato" className="pb-20 lg:pb-28">
-      <div className="conteiner">
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-tinta px-6 py-14 text-white sm:px-12 sm:py-16 lg:px-16 lg:py-20">
-          <div
-            aria-hidden="true"
-            className="malha-clara absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_60%_80%_at_100%_0%,black,transparent)]"
-          />
+    <section id="contato" tabIndex={-1} aria-labelledby="titulo-contato" className="py-20 outline-none lg:py-28">
+      <div className="conteiner max-w-[60rem]">
+        <TituloSecao id="titulo-contato" rotulo="Vamos trabalhar juntos" titulo="Fale comigo" />
 
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16">
-            <div>
-              <TituloSecao id="titulo-contato" titulo={contato.titulo} descricao={contato.descricao} claro />
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <h3 data-revelar style={ordem(2)} className="text-xl font-bold">
+              {contato.titulo}
+            </h3>
+            <p data-revelar style={ordem(3)} className="mt-3 text-sm leading-relaxed text-suave">
+              {contato.descricao}
+            </p>
 
-              <div className="mt-9">
-                {contato.whatsapp ? (
-                  <Botao
+            <ul className="mt-6 space-y-3">
+              <li data-revelar style={ordem(4)}>
+                <a href={contato.email.link} className="vidro group flex items-center gap-4 rounded-xl p-4 transition-colors hover:border-azul/50">
+                  <span className="text-azul">
+                    <IconeEmail />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.625rem] font-semibold tracking-[0.16em] text-apagado uppercase">E-mail</span>
+                    <span className="block text-sm font-semibold break-all">{contato.email.valor}</span>
+                  </span>
+                </a>
+              </li>
+              {contato.whatsapp ? (
+                <li data-revelar style={ordem(5)}>
+                  <Link
                     href={contato.whatsapp.link}
                     externo
-                    variante="claro"
-                    className="w-full sm:w-auto"
-                    icone={<IconeWhatsapp className="h-5 w-5 text-verde" />}
+                    className="vidro group flex items-center gap-4 rounded-xl p-4 transition-colors hover:border-azul/50"
                   >
-                    {contato.whatsapp.rotulo}
-                  </Botao>
-                ) : (
-                  <Botao href={contato.email.link} variante="claro" icone={<IconeEmail />}>
-                    Enviar e-mail
-                  </Botao>
-                )}
-                <p className="mt-3 text-sm text-white/65">
-                  {contato.whatsapp
-                    ? "Abre uma conversa direto no WhatsApp."
-                    : "Abre o seu aplicativo de e-mail."}
-                </p>
-              </div>
-            </div>
+                    <span className="text-azul">
+                      <IconeWhatsapp />
+                    </span>
+                    <span>
+                      <span className="block text-[0.625rem] font-semibold tracking-[0.16em] text-apagado uppercase">WhatsApp</span>
+                      <span className="block text-sm font-semibold">{contato.whatsapp.telefone}</span>
+                    </span>
+                  </Link>
+                </li>
+              ) : null}
+            </ul>
 
-            <div>
-              <h3 className="font-sans text-sm font-medium text-white/65">Ou fale por outro canal</h3>
-              <ul className="mt-3 divide-y divide-white/10 border-y border-white/10">
-                {canais.map(({ rotulo, valor, link, Icone }) => (
-                  <li key={rotulo}>
-                    <Link
-                      href={link}
-                      externo={link.startsWith("http")}
-                      className="group flex items-center gap-4 py-4.5"
-                    >
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/8 text-white transition-colors duration-200 group-hover:bg-violeta">
-                        <Icone className="h-5 w-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm text-white/65">{rotulo}</span>
-                        <span className="block font-semibold break-all sm:truncate">{valor}</span>
-                      </span>
-                      <IconeExterno className="h-5 w-5 shrink-0 text-white/50 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white motion-reduce:transition-none" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul data-revelar style={ordem(6)} className="mt-6 flex gap-3" aria-label="Redes">
+              {redes.map(({ rotulo, link, Icone: IconeRede }) => (
+                <li key={rotulo}>
+                  <Link
+                    href={link}
+                    externo={link.startsWith("http")}
+                    className="vidro grid size-11 place-items-center rounded-xl text-suave transition-[color,background-color,transform] duration-300 hover:-translate-y-1 hover:bg-azul hover:text-white"
+                  >
+                    <IconeRede className="h-[1.125rem] w-[1.125rem]" />
+                    <span className="sr-only">{rotulo}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <Formulario />
         </div>
       </div>
     </section>
@@ -87,13 +145,17 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="border-t border-linha">
-      <div className="conteiner flex flex-col gap-4 py-8 text-sm text-suave sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} {perfil.nome}. Site feito por mim, com React e Tailwind CSS.
-        </p>
-        <a href="#inicio" className="font-medium text-tinta hover:text-violeta">
-          Voltar ao topo
-        </a>
+      <div className="conteiner max-w-[60rem] py-12">
+        <p className="font-display text-2xl font-black text-azul">{perfil.nome}</p>
+        <p className="mt-2 text-sm text-suave">{perfil.chamada}</p>
+        <div className="mt-8 flex flex-col gap-3 text-xs text-apagado sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {perfil.nome}. Site feito por mim, com React e Tailwind CSS.
+          </p>
+          <a href="#inicio" className="font-semibold text-tinta hover:text-azul">
+            Voltar ao topo ↑
+          </a>
+        </div>
       </div>
     </footer>
   );
