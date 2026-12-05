@@ -93,7 +93,7 @@ export function Hero() {
           <div className="relative z-10 order-1">
           <h1 id="titulo-inicio" className="leading-[0.95]">
             <span data-revelar style={ordem(0)} className="block text-[clamp(2.5rem,4.4vw,4rem)] font-bold">
-              Oi, <span className="font-light text-suave">eu sou</span>
+              Olá, <span className="font-light text-suave">eu sou</span>
             </span>{" "}
             <span
               data-revelar
