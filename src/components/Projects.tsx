@@ -41,10 +41,16 @@ function VideoProjeto({ src, tocando }: { src: string; tocando: boolean }) {
 
 /** Acordeão: o card sob o mouse (ou tocado/focado) se expande e os outros encolhem.
     No computador fica na horizontal (colunas finas); no celular, na vertical (faixas).
-    O card aberto toca o vídeo do site enquanto o mouse estiver sobre ele. */
+    O card aberto toca o vídeo do site enquanto o mouse estiver sobre ele (ou depois de tocado).
+
+    No toque, o primeiro toque num card fechado só abre o card: "Ver site" e
+    "Código" só funcionam num toque feito com o card já aberto. Sem isso, o
+    card abria no meio do toque e o clique caía no botão que surgia embaixo do dedo. */
 export function Projects() {
   const [ativo, setAtivo] = useState(0);
   const [mouseEm, setMouseEm] = useState<number | null>(null);
+  // Se o card já estava aberto no momento em que o dedo/mouse apertou.
+  const abertoAoApertar = useRef(false);
 
   return (
     <section id="projetos" tabIndex={-1} aria-labelledby="titulo-projetos" className="py-20 outline-none lg:py-28">
@@ -58,13 +64,30 @@ export function Projects() {
               <li
                 key={projeto.nome}
                 data-ativo={aberto}
-                onMouseEnter={() => {
+                // Só o mouse de verdade abre ao passar por cima (o toque gera
+                // eventos de mouse "falsos" que abriam o card antes do clique).
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
                   setAtivo(i);
                   setMouseEm(i);
                 }}
-                onMouseLeave={() => setMouseEm(null)}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === "mouse") setMouseEm(null);
+                }}
+                onPointerDown={() => {
+                  abertoAoApertar.current = aberto;
+                }}
+                onClickCapture={(e) => {
+                  // Toque/clique num card fechado: só abre, não segue nenhum link.
+                  // (e.detail === 0 é clique pelo teclado, que sempre pode seguir.)
+                  if (e.detail !== 0 && !abertoAoApertar.current && (e.target as Element).closest("a")) e.preventDefault();
+                  abertoAoApertar.current = true;
+                }}
                 onFocusCapture={() => setAtivo(i)}
-                onClick={() => setAtivo(i)}
+                onClick={() => {
+                  setAtivo(i);
+                  setMouseEm(i);
+                }}
                 className={clsx(
                   "acordeao-item vidro relative min-h-16 basis-0 overflow-hidden rounded-[1.5rem] md:min-h-0 md:min-w-20 md:rounded-[2rem]",
                   aberto
