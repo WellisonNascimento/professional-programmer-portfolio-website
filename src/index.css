@@ -42,8 +42,9 @@
     background-color: var(--color-fundo);
   }
 
+  /* Sem cor de fundo no body: a cor fica só no <html>. Se o body tiver fundo
+     sólido, ele cobre a camada fixa do fundo animado (z-index negativo). */
   body {
-    background-color: var(--color-fundo);
     color: var(--color-tinta);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -138,20 +139,22 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 98%);
   }
 
-  /* Tratamento da foto: um pouco mais de contraste e cor, contorno de luz
-     na cor de destaque (como luz de recorte de estúdio) e sombra embaixo. */
-  .foto-efeito {
-    filter: contrast(1.08) saturate(1.12) brightness(1.03)
-      drop-shadow(0 0 1px color-mix(in oklab, var(--color-azul) 85%, white))
-      drop-shadow(0 0 14px color-mix(in oklab, var(--color-azul) 55%, transparent))
-      drop-shadow(0 24px 40px rgb(0 0 0 / 0.65));
+  /* 10% transparente, para a foto se misturar ao fundo. Fica na imagem
+     (e não no contêiner) porque a animação de entrada mexe na opacidade dele. */
+  .foto-recorte > img {
+    opacity: 0.9;
   }
 
-  /* No celular: só o contraste e um contorno de luz, sem sombras pesadas. */
+  /* Tratamento da foto (a cor e a luz principal já vêm na imagem, ver
+     scripts/tratar-foto.py): só um brilho leve na cor de destaque. */
+  .foto-efeito {
+    filter: drop-shadow(0 0 18px color-mix(in oklab, var(--color-azul) 22%, transparent));
+  }
+
+  /* No celular: só um brilho leve, sem sombras pesadas. */
   @media (hover: none), (pointer: coarse), (max-width: 767px) {
     .foto-efeito {
-      filter: contrast(1.08) saturate(1.12) brightness(1.03)
-        drop-shadow(0 0 8px color-mix(in oklab, var(--color-azul) 55%, transparent));
+      filter: drop-shadow(0 0 10px color-mix(in oklab, var(--color-azul) 22%, transparent));
     }
   }
 
@@ -161,11 +164,35 @@
     mask-size: 100% 100%;
     -webkit-mask-size: 100% 100%;
     background:
-      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%) no-repeat,
-      linear-gradient(to top, color-mix(in oklab, var(--color-azul) 45%, transparent), transparent 55%);
+      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.07) 50%, transparent 60%) no-repeat,
+      linear-gradient(to top, color-mix(in oklab, var(--color-azul) 20%, transparent), transparent 45%);
     background-size: 300% 100%, 100% 100%;
     background-position: 150% 0, 0 0;
     mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
+
+  /* Contraluz: a luz do aro atrás da foto "vazando" pelas laterais do
+     corpo, na cor de destaque. A máscara junta a silhueta da foto com
+     uma faixa vertical (cabeça até a cintura). */
+  .foto-contraluz {
+    background: linear-gradient(
+      to right,
+      transparent 19%,
+      color-mix(in oklab, var(--color-azul) 90%, white) 23.5%,
+      transparent 31%,
+      transparent 57%,
+      color-mix(in oklab, var(--color-azul) 90%, white) 65%,
+      transparent 69.5%
+    );
+    mask-image: var(--foto), linear-gradient(to bottom, transparent 18%, #000 25%, #000 42%, transparent 60%);
+    mask-size: 100% 100%;
+    mask-composite: intersect;
+    -webkit-mask-image: var(--foto), linear-gradient(to bottom, transparent 18%, #000 25%, #000 42%, transparent 60%);
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-composite: source-in;
+    mix-blend-mode: screen;
+    opacity: 0.16;
     pointer-events: none;
   }
 
@@ -279,6 +306,38 @@
     transform: none;
     filter: none;
   }
+
+  /* Efeito ligado à rolagem (celular e computador): fora do início, cada
+     item entra transparente e um pouco abaixo e vai ficando sólido conforme
+     sobe na tela.
+     Usa animação de rolagem nativa do CSS (leve, roda fora do JavaScript).
+     Navegadores sem suporte ficam com a revelação acima.
+     Usa `translate`/`scale` (e não `transform`) para não brigar com o
+     efeito 3D dos cards no hover. */
+  @supports (animation-timeline: view()) {
+    .js main > section:not(#inicio) [data-revelar] {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      transition: none;
+      animation: rolagem-entra linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+
+  @keyframes rolagem-entra {
+    from {
+      opacity: 0.1;
+      translate: 0 48px;
+      scale: 0.97;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
 }
 
 /* Rodinha do mouse do "rolar para baixo". */
@@ -366,6 +425,54 @@
   }
 }
 
+/* Aurora do fundo: três manchas grandes de luz (degradês, sem blur, para
+   ser leve no celular) que flutuam devagar. Usa a cor de destaque, então
+   muda junto com o seletor de cor. */
+.aurora-mancha {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.aurora-1 {
+  top: -30vmax;
+  left: -25vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-azul) 32%, transparent), transparent 65%);
+  animation: aurora-1 26s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+  top: 25vh;
+  right: -35vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-violeta) 32%, transparent), transparent 65%);
+  animation: aurora-2 32s ease-in-out infinite alternate;
+}
+
+.aurora-3 {
+  bottom: -40vmax;
+  left: 10vw;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-azul) 24%, transparent), transparent 65%);
+  animation: aurora-3 38s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-1 {
+  to { transform: translate(30vw, 25vh) scale(1.2); }
+}
+@keyframes aurora-2 {
+  to { transform: translate(-35vw, 20vh) scale(0.85); }
+}
+@keyframes aurora-3 {
+  to { transform: translate(25vw, -30vh) scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-mancha {
+    animation: none;
+  }
+}
+
 /* Grade que acende em volta do cursor. */
 .grade-magnetica {
   background-image:
@@ -393,30 +500,39 @@
     background-color 0.5s var(--ease-suave);
 }
 
-/* No computador, o conteúdo dos cards fechados fica oculto. */
+/* O conteúdo dos cards fechados fica oculto (e não recebe toques/cliques,
+   para um toque na faixa abrir o card em vez de acionar "Ver site"). */
+.acordeao-detalhes > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s var(--ease-suave),
+    transform 0.5s var(--ease-suave);
+}
+
 @media (min-width: 768px) {
   .acordeao-detalhes > * {
-    opacity: 0;
     transform: translateX(-16px);
-    transition:
-      opacity 0.5s var(--ease-suave),
-      transform 0.5s var(--ease-suave);
   }
+}
 
-  [data-ativo="true"] .acordeao-detalhes > * {
-    opacity: 1;
-    transform: none;
-  }
+.acordeao-item:not([data-ativo="true"]) .acordeao-detalhes {
+  pointer-events: none;
+}
 
-  [data-ativo="true"] .acordeao-detalhes > :nth-child(2) {
-    transition-delay: 60ms;
-  }
-  [data-ativo="true"] .acordeao-detalhes > :nth-child(3) {
-    transition-delay: 120ms;
-  }
-  [data-ativo="true"] .acordeao-detalhes > :nth-child(4) {
-    transition-delay: 180ms;
-  }
+[data-ativo="true"] .acordeao-detalhes > * {
+  opacity: 1;
+  transform: none;
+}
+
+[data-ativo="true"] .acordeao-detalhes > :nth-child(2) {
+  transition-delay: 60ms;
+}
+[data-ativo="true"] .acordeao-detalhes > :nth-child(3) {
+  transition-delay: 120ms;
+}
+[data-ativo="true"] .acordeao-detalhes > :nth-child(4) {
+  transition-delay: 180ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -442,6 +558,13 @@ html.lenis body {
 }
 
 /* Cursor azul (computador) e onda de toque (todos). Ver CursorAzul. */
+/* Com o cursor azul ativo, some o cursor do sistema (inclusive a mãozinha
+   de links e o "I" de campos de texto). */
+html.cursor-proprio,
+html.cursor-proprio * {
+  cursor: none !important;
+}
+
 .cursor-ponto,
 .cursor-aro,
 .cursor-halo {

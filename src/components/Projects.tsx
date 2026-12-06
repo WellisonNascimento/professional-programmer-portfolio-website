@@ -1,31 +1,74 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { avisoProjetos, projetos } from "@/data/profile";
 import { IconeExterno, IconeGithub, Link, TituloSecao, ordem } from "@/components/ui";
 
-/** Acordeão horizontal: o card sob o mouse (ou focado) se expande; os outros viram colunas finas. */
+/** Vídeo do projeto: só baixa e toca enquanto `tocando` for verdadeiro; ao parar, volta ao início. */
+function VideoProjeto({ src, tocando }: { src: string; tocando: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [carregar, setCarregar] = useState(false);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (tocando) {
+      setCarregar(true);
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [tocando, carregar]);
+
+  return (
+    <video
+      ref={ref}
+      src={carregar ? src : undefined}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      tabIndex={-1}
+      className={clsx(
+        "pointer-events-none absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500",
+        "[mask-image:linear-gradient(to_top,transparent_45%,#000_85%)] md:[mask-image:linear-gradient(to_left,#000_45%,transparent_95%)]",
+        tocando ? "opacity-70 md:opacity-90" : "opacity-0",
+      )}
+    />
+  );
+}
+
+/** Acordeão: o card sob o mouse (ou tocado/focado) se expande e os outros encolhem.
+    No computador fica na horizontal (colunas finas); no celular, na vertical (faixas).
+    O card aberto toca o vídeo do site enquanto o mouse estiver sobre ele. */
 export function Projects() {
   const [ativo, setAtivo] = useState(0);
+  const [mouseEm, setMouseEm] = useState<number | null>(null);
 
   return (
     <section id="projetos" tabIndex={-1} aria-labelledby="titulo-projetos" className="py-20 outline-none lg:py-28">
       <div className="conteiner max-w-[60rem]">
         <TituloSecao id="titulo-projetos" rotulo="Trabalhos" titulo="Projetos em destaque" descricao={avisoProjetos} />
 
-        <ul data-revelar style={ordem(3)} className="mt-10 flex flex-col gap-3 md:h-[28rem] md:flex-row">
+        <ul data-revelar style={ordem(3)} className="mt-10 flex h-[42rem] flex-col gap-3 md:h-[28rem] md:flex-row">
           {projetos.map((projeto, i) => {
             const aberto = ativo === i;
             return (
               <li
                 key={projeto.nome}
                 data-ativo={aberto}
-                onMouseEnter={() => setAtivo(i)}
+                onMouseEnter={() => {
+                  setAtivo(i);
+                  setMouseEm(i);
+                }}
+                onMouseLeave={() => setMouseEm(null)}
                 onFocusCapture={() => setAtivo(i)}
                 onClick={() => setAtivo(i)}
                 className={clsx(
-                  "acordeao-item vidro relative overflow-hidden rounded-[2rem] md:min-w-20 md:basis-0",
+                  "acordeao-item vidro relative min-h-16 basis-0 overflow-hidden rounded-[1.5rem] md:min-h-0 md:min-w-20 md:rounded-[2rem]",
                   aberto
-                    ? "min-h-[24rem] grow-[3.2] border-violeta/50 bg-[rgb(14_14_22/0.85)] shadow-[0_0_40px_rgb(79_59_235/0.25)] md:min-h-0"
+                    ? "grow-[5] border-violeta/50 bg-[rgb(14_14_22/0.85)] shadow-[0_0_40px_rgb(79_59_235/0.25)] md:grow-[3.2]"
                     : "grow-[0.6] cursor-pointer",
                 )}
               >
@@ -35,25 +78,28 @@ export function Projects() {
                   alt={projeto.imagemAlt}
                   loading="lazy"
                   decoding="async"
-                  width={1366}
-                  height={768}
+                  width={1280}
+                  height={612}
                   className={clsx(
                     "absolute inset-0 h-full w-full object-cover object-top transition-[opacity,scale] duration-700",
                     aberto
-                      ? "opacity-25 md:opacity-40 [mask-image:linear-gradient(to_top,transparent_20%,#000_85%)] md:[mask-image:linear-gradient(to_left,#000_25%,transparent_90%)]"
+                      ? "opacity-40 [mask-image:linear-gradient(to_top,transparent_45%,#000_85%)] md:[mask-image:linear-gradient(to_left,#000_25%,transparent_90%)]"
                       : "scale-110 opacity-20",
                   )}
                 />
 
-                {/* Nome na vertical quando fechado (só no computador). */}
+                {/* Vídeo do site, por cima da miniatura. */}
+                {projeto.video ? <VideoProjeto src={projeto.video} tocando={aberto && mouseEm === i} /> : null}
+
+                {/* Nome quando fechado: na horizontal no celular, na vertical no computador. */}
                 <p
                   aria-hidden="true"
                   className={clsx(
-                    "pointer-events-none absolute inset-0 hidden items-center justify-center transition-opacity duration-300 md:flex",
+                    "pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300",
                     aberto ? "opacity-0" : "opacity-100",
                   )}
                 >
-                  <span className="rotate-180 font-display text-sm font-bold tracking-[0.2em] whitespace-nowrap uppercase [writing-mode:vertical-rl]">
+                  <span className="font-display text-sm font-bold tracking-[0.2em] whitespace-nowrap uppercase md:rotate-180 md:[writing-mode:vertical-rl]">
                     {projeto.nome}
                   </span>
                 </p>
@@ -62,8 +108,8 @@ export function Projects() {
                   <p className="text-[0.625rem] font-bold tracking-[0.2em] text-azul uppercase">
                     0{i + 1} · {projeto.tipo}
                   </p>
-                  <h3 className="text-2xl font-bold md:text-3xl">{projeto.nome}</h3>
-                  <div className={clsx("flex flex-col gap-3", !aberto && "max-md:hidden")}>
+                  <h3 className="text-2xl leading-tight font-bold md:text-3xl">{projeto.nome}</h3>
+                  <div className="flex flex-col gap-3">
                     <p className="max-w-md text-sm leading-relaxed text-suave">{projeto.descricao}</p>
                     <ul className="flex flex-wrap gap-2" aria-label="Tecnologias">
                       {projeto.tecnologias.map((t) => (

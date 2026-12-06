@@ -37,6 +37,12 @@ function Retrato() {
             className="foto-luz absolute top-[-39%] left-[-17%] aspect-[822/1280] w-[164%]"
             style={{ maskImage: `url(${fotoRecorte})`, WebkitMaskImage: `url(${fotoRecorte})` }}
           />
+          {/* Contraluz na cor de destaque, nas laterais do corpo. */}
+          <div
+            aria-hidden="true"
+            className="foto-contraluz absolute top-[-39%] left-[-17%] aspect-[822/1280] w-[164%]"
+            style={{ "--foto": `url(${fotoRecorte})` } as React.CSSProperties}
+          />
         </div>
       ) : (
         <div className="foto-dissolvida absolute inset-0 overflow-hidden">
@@ -109,7 +115,7 @@ export function Hero() {
             >
               {perfil.sobrenome}
             </span>
-            <span className="sr-only">, {perfil.titulo}</span>
+            <span className="sr-only">, {perfil.titulo} — criação de sites e landing pages</span>
           </h1>
 
           {/* No celular, os papéis viram uma linha de pílulas. */}
@@ -178,7 +184,7 @@ export function Hero() {
 
       {/* "Rolar para baixo". */}
       <a
-        href="#sobre"
+        href="#projetos"
         className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.625rem] font-semibold tracking-[0.3em] text-apagado uppercase md:flex"
       >
         <span aria-hidden="true" className="relative h-[42px] w-[26px] rounded-full border-2 border-white/40">

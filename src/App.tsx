@@ -6,6 +6,7 @@ import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
 import { Projects } from "@/components/Projects";
 import { Formacao } from "@/components/Formacao";
+import { Faq } from "@/components/Faq";
 import { Contact, Footer } from "@/components/Contact";
 import { BarraProgresso, CursorAzul, FundoAnimado, RevelarSecoes, RolagemEParalaxe, SeletorCor } from "@/components/Efeitos";
 
@@ -29,10 +30,11 @@ export default function App() {
 
       <main id="conteudo">
         <Hero />
+        <Projects />
         <About />
         <Skills />
-        <Projects />
         <Formacao />
+        <Faq />
         <Contact />
       </main>
 

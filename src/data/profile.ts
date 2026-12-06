@@ -12,10 +12,16 @@ import projetoClinicaSorriso from "@/assets/projeto-clinica-sorriso.webp";
 import projetoMendesSilva from "@/assets/projeto-mendes-silva.webp";
 import projetoIronFit from "@/assets/projeto-ironfit.webp";
 import projetoUrbanWear from "@/assets/projeto-urbanwear.webp";
+import videoBravaBurger from "@/assets/videos/projeto-brava-burger.mp4";
+import videoAuroraOdontoPrime from "@/assets/videos/projeto-aurora-odontoprime.mp4";
+import videoMendesSilva from "@/assets/videos/projeto-mendes-silva.mp4";
+import videoIronFit from "@/assets/videos/projeto-ironfit.mp4";
+import videoUrbanWear from "@/assets/videos/projeto-urbanwear.mp4";
 
 /* Foto recortada (sem fundo), opcional: se o arquivo existir, é usada
    no início e no "Sobre". Se for apagado, o site volta para a foto normal.
-   Usa o WebP (35 KB); o PNG original (270 KB) fica só como fonte. */
+   Usa o WebP (1644×2560, 2x o PNG, com nitidez extra para telas de alta
+   densidade); o PNG original (822×1280) fica só como fonte. */
 const recortes = import.meta.glob<string>("../assets/foto-recorte.webp", { eager: true, import: "default" });
 
 export type Secao = {
@@ -37,6 +43,8 @@ export type Projeto = {
   descricao: string;
   imagem: string;
   imagemAlt: string;
+  /** Vídeo curto do site (MP4, sem som). Toca quando o mouse passa sobre o card aberto. Use null para não ter vídeo. */
+  video: string | null;
   /** Tecnologias usadas. */
   tecnologias: string[];
   /** Link do site publicado. Use null quando ainda não existir. */
@@ -54,9 +62,9 @@ export type Canal = {
 /* ---------- MENU (a ordem aqui é a ordem das seções na página) ---------- */
 export const secoes: Secao[] = [
   { id: "inicio", rotulo: "Início" },
+  { id: "projetos", rotulo: "Projetos" },
   { id: "sobre", rotulo: "Sobre" },
   { id: "habilidades", rotulo: "Habilidades" },
-  { id: "projetos", rotulo: "Projetos" },
   { id: "contato", rotulo: "Contato" },
 ];
 
@@ -179,6 +187,7 @@ export const projetos: Projeto[] = [
     imagem: projetoBravaBurger,
     imagemAlt:
       "Página inicial do Brava Burger, com o título \"Oito camadas. Nenhuma pressa.\" e um hambúrguer em destaque.",
+    video: videoBravaBurger,
     tecnologias: ["HTML", "CSS", "JavaScript"],
     site: "https://brava-burger-digital-menu.vercel.app/",
     codigo: "https://github.com/WellisonNascimento/Brava-Burger-Digital-Menu",
@@ -190,7 +199,8 @@ export const projetos: Projeto[] = [
       "Landing page de uma clínica odontológica fictícia, com pré-agendamento, slider antes/depois, FAQ em acordeão e consentimento LGPD.",
     imagem: projetoClinicaSorriso,
     imagemAlt:
-      "Página inicial da Aurora OdontoPrime, com o título \"Seu melhor sorriso começa com um cuidado diferente.\"",
+      "Página inicial da Aurora OdontoPrime, com o título \"Seu sorriso merece um cuidado especial\" e uma paciente sorrindo.",
+    video: videoAuroraOdontoPrime,
     tecnologias: ["HTML", "CSS", "JavaScript"],
     site: "https://wellisonnascimento.github.io/aurora-odontoprime-landing-page/",
     codigo: "https://github.com/WellisonNascimento/aurora-odontoprime-landing-page",
@@ -202,6 +212,7 @@ export const projetos: Projeto[] = [
       "Site institucional de um escritório de advocacia fictício, com esfera 3D em Canvas, glassmorphism, contadores animados e formulário seguro.",
     imagem: projetoMendesSilva,
     imagemAlt: "Página inicial do site do escritório Mendes & Silva Advocacia.",
+    video: videoMendesSilva,
     tecnologias: ["HTML", "CSS", "JavaScript", "Canvas"],
     site: "https://wellisonnascimento.github.io/Mendes-Silva-website/",
     codigo: "https://github.com/WellisonNascimento/Mendes-Silva-website",
@@ -213,6 +224,7 @@ export const projetos: Projeto[] = [
     imagem: projetoIronFit,
     imagemAlt:
       "Página inicial da IronFit Academia, com informações sobre treinos e planos.",
+    video: videoIronFit,
     tecnologias: ["HTML", "CSS", "JavaScript"],
     site: "https://wellisonnascimento.github.io/Premium-3d-gym-landing-page/",
     codigo: "https://github.com/WellisonNascimento/Premium-3d-gym-landing-page",
@@ -224,6 +236,7 @@ export const projetos: Projeto[] = [
     imagem: projetoUrbanWear,
     imagemAlt:
       "Página inicial da UrbanWear Store, uma loja virtual de roupas e tênis.",
+    video: videoUrbanWear,
     tecnologias: ["HTML", "CSS", "JavaScript"],
     site: "https://wellisonnascimento.github.io/Urbanwear-3d-sneaker-store/",
     codigo: "https://github.com/WellisonNascimento/Urbanwear-3d-sneaker-store",
@@ -249,6 +262,49 @@ export const avisoProjetos =
   "Projetos fictícios, criados para o portfólio. Todos estão publicados e você pode abrir cada um.";
 
 /* ---------- FORMAÇÃO ---------- */
+/* ---------- PERGUNTAS FREQUENTES ----------
+   Aparecem na seção "Dúvidas" e também viram dados estruturados (FAQPage)
+   para o Google. Revise as respostas para que reflitam como você trabalha. */
+export type Pergunta = { pergunta: string; resposta: string };
+
+export const perguntas: Pergunta[] = [
+  {
+    pergunta: "Quanto custa um site ou uma landing page?",
+    resposta:
+      "Depende do tipo de site, da quantidade de seções e das funcionalidades, como formulário, carrinho ou pedido pelo WhatsApp. Me conte sobre o seu projeto pelo WhatsApp e eu envio um orçamento sem compromisso.",
+  },
+  {
+    pergunta: "Quanto tempo leva para o site ficar pronto?",
+    resposta:
+      "O prazo depende do tamanho do projeto: uma landing page costuma ser bem mais rápida que um site com várias páginas ou uma loja virtual. Combinamos o prazo antes de começar.",
+  },
+  {
+    pergunta: "O site funciona bem no celular?",
+    resposta:
+      "Sim. Todos os sites são feitos para funcionar no celular, no tablet e no computador, como você pode ver nos projetos desta página.",
+  },
+  {
+    pergunta: "Você faz cardápio digital com pedido pelo WhatsApp?",
+    resposta:
+      "Sim. O Brava Burger, nos projetos acima, é um exemplo: cardápio com categorias, carrinho de compras e pedido finalizado direto no WhatsApp.",
+  },
+  {
+    pergunta: "Onde o site fica hospedado?",
+    resposta:
+      "Posso publicar em serviços como GitHub Pages, Vercel ou Netlify, que têm planos gratuitos para sites como esses, ou na hospedagem que você já usa.",
+  },
+  {
+    pergunta: "O site fica de acordo com a LGPD?",
+    resposta:
+      "Quando o site coleta dados, posso incluir aviso de privacidade e consentimento de cookies, como fiz no projeto Aurora OdontoPrime.",
+  },
+  {
+    pergunta: "O site vai aparecer no Google?",
+    resposta:
+      "O site é entregue com as bases de SEO: títulos e descrições, dados estruturados, mapa do site e carregamento rápido. A posição no Google também depende de conteúdo e de tempo, mas o site já sai pronto para ser encontrado.",
+  },
+];
+
 export type Formacao = { curso: string; instituicao: string; periodo: string; descricao: string };
 
 export const formacao: Formacao[] = [

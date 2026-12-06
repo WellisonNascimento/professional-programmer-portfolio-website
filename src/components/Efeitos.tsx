@@ -24,6 +24,11 @@ export function RolagemEParalaxe() {
         const lenis = new Lenis({
           duration: 1.4,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          // No celular, o toque também rola com suavidade e inércia,
+          // como a roda do mouse no computador.
+          syncTouch: true,
+          syncTouchLerp: 0.085,
+          touchInertiaExponent: 1.6,
         });
         lenis.on("scroll", ScrollTrigger.update);
         const tique = (tempo: number) => lenis.raf(tempo * 1000);
@@ -46,15 +51,10 @@ export function RolagemEParalaxe() {
         document.addEventListener("click", aoClicar);
 
         const mm = gsap.matchMedia();
-        mm.add("(min-width: 769px)", () => {
-          const gatilho = { trigger: "#inicio", start: "top top", end: "bottom top", scrub: 1.2 };
-          // Camadas do início andam em velocidades diferentes.
-          // "PORTFÓLIO" sai pela direita, de trás da foto.
-          gsap.to("[data-paralaxe='fantasma']", { scrollTrigger: gatilho, yPercent: -20, xPercent: 45, opacity: 0.1, ease: "none" });
-          gsap.to("[data-paralaxe='retrato']", { scrollTrigger: gatilho, yPercent: 12, scale: 0.94, ease: "none" });
-          gsap.to("[data-paralaxe='esquerda']", { scrollTrigger: gatilho, yPercent: -30, opacity: 0, ease: "none" });
-          gsap.to("[data-paralaxe='direita']", { scrollTrigger: gatilho, yPercent: -45, opacity: 0, ease: "none" });
-          // "SOBRE" gigante atravessa a seção.
+        const gatilho = { trigger: "#inicio", start: "top top", end: "bottom top", scrub: 1.2 };
+
+        // "SOBRE" gigante atravessa a seção e a foto sobe devagar (celular e computador).
+        const sempre = gsap.context(() => {
           gsap.fromTo(
             "[data-paralaxe='sobre-fantasma']",
             { xPercent: 12 },
@@ -67,9 +67,26 @@ export function RolagemEParalaxe() {
           );
         });
 
+        mm.add("(min-width: 769px)", () => {
+          // Camadas do início andam em velocidades diferentes.
+          // "PORTFÓLIO" sai pela direita, de trás da foto.
+          gsap.to("[data-paralaxe='fantasma']", { scrollTrigger: gatilho, yPercent: -20, xPercent: 45, opacity: 0.1, ease: "none" });
+          gsap.to("[data-paralaxe='retrato']", { scrollTrigger: gatilho, yPercent: 12, scale: 0.94, ease: "none" });
+          gsap.to("[data-paralaxe='esquerda']", { scrollTrigger: gatilho, yPercent: -30, opacity: 0, ease: "none" });
+          gsap.to("[data-paralaxe='direita']", { scrollTrigger: gatilho, yPercent: -45, opacity: 0, ease: "none" });
+        });
+
+        // No celular o texto do início fica em coluna com a foto, então só
+        // "PORTFÓLIO" e a foto ganham paralaxe (movimentos mais curtos).
+        mm.add("(max-width: 768px)", () => {
+          gsap.to("[data-paralaxe='fantasma']", { scrollTrigger: gatilho, xPercent: 35, opacity: 0.15, ease: "none" });
+          gsap.to("[data-paralaxe='retrato']", { scrollTrigger: gatilho, yPercent: 10, scale: 0.95, ease: "none" });
+        });
+
         desfazer = () => {
           document.removeEventListener("click", aoClicar);
           mm.revert();
+          sempre.revert();
           gsap.ticker.remove(tique);
           lenis.destroy();
         };
@@ -224,6 +241,12 @@ export function FundoAnimado() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_oklab,var(--color-azul)_10%,transparent),transparent_60%)]" />
+      {/* Aurora: manchas de luz que se movem devagar atrás de tudo. */}
+      <div className="aurora absolute inset-0">
+        <span className="aurora-mancha aurora-1" />
+        <span className="aurora-mancha aurora-2" />
+        <span className="aurora-mancha aurora-3" />
+      </div>
       <div ref={gradeRef} className="grade-magnetica absolute inset-0" />
       <canvas ref={canvasRef} className="absolute inset-0 opacity-20 mix-blend-screen" />
       {formas.map((f, i) => (
@@ -345,7 +368,7 @@ export function SeletorCor() {
    No computador: ponto azul no cursor, um aro que o segue com
    atraso (e cresce sobre links e botões) e um brilho suave.
    Em qualquer aparelho: uma onda azul onde se clica ou toca.
-   O cursor normal continua visível.
+   Com o cursor azul ativo, o cursor normal do sistema fica escondido.
    ========================================================= */
 export function CursorAzul() {
   const ponto = useRef<HTMLDivElement>(null);
@@ -407,11 +430,14 @@ export function CursorAzul() {
     window.addEventListener("pointerdown", onda, { passive: true });
     window.addEventListener("pointerup", soltar, { passive: true });
     if (mouseFino) {
+      // Esconde o cursor do sistema só quando o cursor azul está funcionando.
+      document.documentElement.classList.add("cursor-proprio");
       window.addEventListener("pointermove", mover, { passive: true });
       document.documentElement.addEventListener("mouseleave", sair);
       quadro = requestAnimationFrame(animar);
     }
     return () => {
+      document.documentElement.classList.remove("cursor-proprio");
       cancelAnimationFrame(quadro);
       window.removeEventListener("pointerdown", onda);
       window.removeEventListener("pointerup", soltar);
